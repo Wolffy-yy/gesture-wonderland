@@ -1,0 +1,22 @@
+const paths = {
+  star:'<path d="M12 2c.8 5.7 3.9 8.9 10 10-6.1 1.1-9.2 4.3-10 10-.8-5.7-3.9-8.9-10-10 6.1-1.1 9.2-4.3 10-10Z"/>',
+  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  back:'<path d="M20 12H5m6 6-6-6 6-6"/>',
+  camera:'<rect x="2.5" y="6" width="13.5" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+  photo:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m3 17 5-4 4 4 5-6 5 6"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.4-3 4m.1 3h.01"/>',
+  heart:'<path d="M20.8 8.5c0 5-8.8 10-8.8 10s-8.8-5-8.8-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.8 1.5Z"/>',
+  assemble:'<path d="M4 9h5V4m11 5h-5V4m5 11h-5v5M4 15h5v5M4 4l5 5m6 0 5-5m-5 11 5 5M4 20l5-5"/>',
+  burst:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m0-11 5 5m11-5-5 5m5 11-5-5M4 20l5-5"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>',
+  trash:'<path d="M4 6h16M9 6V4h6v2m3 0-1 14H7L6 6m4 4v6m4-6v6"/>',
+  music:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  musicOff:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="m3 3 18 18"/>',
+  pen:'<path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/>',
+  eyeOff:'<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M6.7 6.7C4.6 8.2 3 10.4 2 12c1.7 2.9 5.5 6 10 6 1.6 0 3.1-.4 4.4-1.1M9.9 4.3A11 11 0 0 1 12 4c4.5 0 8.3 3.1 10 6-.6 1-1.5 2.2-2.6 3.2"/>',
+  share:'<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="m8.4 10.8 7.2-3.6m-7.2 6 7.2 3.6"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+  check:'<path d="m4 12 5 5L20 6"/>',
+};
+export const icon=(name,size=18)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`;

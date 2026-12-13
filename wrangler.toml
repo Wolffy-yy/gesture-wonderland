@@ -1,0 +1,8 @@
+name = "christmas-birthday-wonderland"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "dist"
+
+# 分享数据存入 R2（桶沿用 aurora-noel-gifts，用 wish: 前缀区分）
+[[r2_buckets]]
+binding = "GIFTS_R2"
+bucket_name = "aurora-noel-gifts"

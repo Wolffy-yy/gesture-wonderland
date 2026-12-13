@@ -1,0 +1,20 @@
+# 带哈希的构建产物可以长期缓存
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 手势模型较大，缓存一天减少重复下载
+/models/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/audio/*
+  Cache-Control: public, max-age=604800
+
+/photos/*
+  Cache-Control: public, max-age=604800
+
+# 入口 HTML 保持实时更新
+/
+  Cache-Control: public, max-age=0, must-revalidate

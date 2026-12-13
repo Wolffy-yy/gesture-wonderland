@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-offline/
+.vite/
+.qa/
+.wrangler/
+.local-gifts/
+手势奇境-双击打开.html
