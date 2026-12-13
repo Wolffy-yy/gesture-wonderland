@@ -104,8 +104,8 @@ export class SceneManager {
     this.bloom.strength = warm ? .34 : (preview ? .38 : .42);
     this.bloom.radius = warm ? .28 : .45;
     this.scene.environmentIntensity = warm ? .42 : .48;
-    this.grade.uniforms.uVignette.value = warm ? .08 : .24;
-    this.grade.uniforms.uGrain.value = warm ? .004 : .013;
+    this.grade.uniforms.uVignette.value = warm ? 0 : .24;
+    this.grade.uniforms.uGrain.value = warm ? 0 : .013;
     this.grade.uniforms.uContrast.value = warm ? 1 : 1.035;
     this.grade.uniforms.uSaturation.value = warm ? 1 : 1.08;
     this.grade.uniforms.uSplit.value = warm ? 0 : .5;
