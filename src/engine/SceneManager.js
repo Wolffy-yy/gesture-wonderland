@@ -2,10 +2,12 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ParticleEngine, STATES } from './ParticleEngine.js';
 import { StarField } from './StarField.js';
+import { GradeShader } from './GradeShader.js';
 import { clamp } from './random.js';
 
 export class SceneManager {
@@ -21,9 +23,11 @@ export class SceneManager {
     this.renderer.toneMappingExposure = 1.05;
     this.composer = new EffectComposer(this.renderer);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), preview ? .41 : .45, .31, .64);
+    this.grade = new ShaderPass(GradeShader);
     this.output = new OutputPass();
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.composer.addPass(this.bloom);
+    this.composer.addPass(this.grade);
     this.composer.addPass(this.output);
     this.stars = new StarField();
     this.scene.add(this.stars.object);
@@ -40,8 +44,12 @@ export class SceneManager {
     key.position.set(-4, 7, 4);
     const rim = new THREE.DirectionalLight('#9abbff');
     rim.position.set(5, 3, -6);
-    this.lights = { fill, key, rim };
-    this.scene.add(fill, key, rim);
+    // 底部补光：只给圣诞树用，把礼物和树干下部从黑里拉出来。
+    const under = new THREE.DirectionalLight('#8fb4e0');
+    under.position.set(-1, -5, 3);
+    under.intensity = 0;
+    this.lights = { fill, key, rim, under };
+    this.scene.add(fill, key, rim, under);
     this.subject = new THREE.Group();
     this.scene.add(this.subject);
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -87,12 +95,20 @@ export class SceneManager {
     this.subject.scale.setScalar(1);
     if (!theme) return;
     const warm = theme.id === 'birthday';
-    this.lights.fill.intensity = warm ? .62 : .72;
+    this.lights.fill.intensity = warm ? .62 : .55;
     this.lights.key.intensity = warm ? 1.46 : 2.05;
-    this.lights.rim.intensity = warm ? .83 : 1.38;
-    this.bloom.threshold = warm ? .98 : .80;
-    this.bloom.strength = warm ? .34 : (preview ? .40 : .48);
-    this.bloom.radius = warm ? .28 : .4;
+    this.lights.rim.intensity = warm ? .83 : 1.6;
+    this.lights.under.intensity = warm ? 0 : .32;
+    // 圣诞：抬高泛光阈值，只让灯泡、树顶星和金属高光溢出，树体不再糊成一层雾。
+    this.bloom.threshold = warm ? .98 : 1.0;
+    this.bloom.strength = warm ? .34 : (preview ? .38 : .42);
+    this.bloom.radius = warm ? .28 : .45;
+    this.scene.environmentIntensity = warm ? .42 : .48;
+    this.grade.uniforms.uVignette.value = warm ? .08 : .24;
+    this.grade.uniforms.uGrain.value = warm ? .004 : .013;
+    this.grade.uniforms.uContrast.value = warm ? 1 : 1.035;
+    this.grade.uniforms.uSaturation.value = warm ? 1 : 1.08;
+    this.grade.uniforms.uSplit.value = warm ? 0 : .5;
     const count = preview ? 6400 : (innerWidth < 700 ? 13500 : 24000);
     this.engine = new ParticleEngine(theme.sample, count, preview ? STATES.ASSEMBLE : STATES.IDLE, warm);
     // 圣诞场景的爱心叠了更强的星光，整体略微压暗；生日蛋糕保持原亮度。
@@ -193,6 +209,7 @@ export class SceneManager {
       this.resize();
     }
     this.stars.tick(this.time, this.renderer.getPixelRatio());
+    this.grade.uniforms.uTime.value = this.time;
     this.spin *= Math.exp(-delta * 5);
     this.rotation += this.spin * delta;
     this.subject.rotation.y = this.preview ? .24 + Math.sin(this.time*.45)*.29 : THREE.MathUtils.damp(this.subject.rotation.y, this.rotation, 8, delta);
@@ -202,7 +219,7 @@ export class SceneManager {
     if (this.engine) {
       this.engine.tick(this.time, this.pointSize, this.subject.rotation.y);
       this.decor?.tick(this.time, this.engine.weights.y);
-      this.environment?.tick(this.time, this.camera, this.renderer.getPixelRatio());
+      this.environment?.tick(this.time, this.camera, this.renderer.getPixelRatio(), this.engine?.weights.y ?? 1);
     }
     this.onFrame?.(this.time, delta);
     if (this.engine) this.composer.render(delta);

@@ -232,9 +232,58 @@ function makeFireworks(preview, winter) {
   } };
 }
 
+// 前景散景：几颗大而柔的光斑飘在镜头与树之间，用极低成本换出景深感。
+function makeBokeh(preview) {
+  const random = seeded(9107);
+  const count = preview ? 12 : 30;
+  const seeds = Float32Array.from({ length: count * 4 }, () => random());
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 4));
+  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+  const material = pointMaterial({
+    uniforms: { uTime: { value: 0 }, uSpan: { value: 10 }, uScale: { value: 1 } },
+    vertexShader: `
+      attribute vec4 aSeed;
+      uniform float uTime,uSpan,uScale;
+      varying float vAlpha;
+      varying vec3 vColor;
+      void main(){
+        float z=mix(8.6,3.2,pow(aSeed.z,.8));
+        float x=(aSeed.x-.5)*uSpan*1.12+sin(uTime*.19+aSeed.y*23.)*.34;
+        float y=mix(-2.6,5.6,aSeed.y)+sin(uTime*.27+aSeed.w*17.)*.22;
+        vec4 eye=modelViewMatrix*vec4(x,y,z,1.);
+        gl_Position=projectionMatrix*eye;
+        float size=mix(36.,92.,pow(aSeed.w,.7));
+        gl_PointSize=clamp(uScale*size/max(1.,-eye.z)*1.6,6.,110.);
+        vAlpha=.022+.055*pow(aSeed.w,.55);
+        vColor=mix(vec3(.55,.70,1.05),vec3(1.05,.95,.78),step(.62,aSeed.x));
+      }`,
+    fragmentShader: `
+      varying float vAlpha;
+      varying vec3 vColor;
+      void main(){
+        vec2 p=gl_PointCoord*2.-1.;
+        float r=length(p);
+        if(r>1.) discard;
+        float body=1.-smoothstep(.60,1.,r);
+        float rim=exp(-pow((r-.80)/.16,2.));
+        float alpha=(body*.5+rim*.38)*vAlpha*(1.-smoothstep(.96,1.,r));
+        gl_FragColor=vec4(vColor,alpha);
+      }`,
+  });
+  const object = new THREE.Points(geometry, material);
+  object.frustumCulled = false;
+  object.renderOrder = 2;
+  return { object, update(time, span, scale) {
+    material.uniforms.uTime.value = time;
+    material.uniforms.uSpan.value = span;
+    material.uniforms.uScale.value = scale;
+  }, dispose() { geometry.dispose(); material.dispose(); } };
+}
+
 export function skyEffects(winter, preview = false) {
   const object = new THREE.Group();
-  const effects = winter ? [makeSnow(preview), makeMeteors()] : [makeFireworks(preview, false)];
+  const effects = winter ? [makeSnow(preview), makeMeteors(), makeBokeh(preview)] : [makeFireworks(preview, false)];
   effects.forEach(effect => object.add(effect.object));
   let start;
   return { object, tick(time, camera, dpr) {

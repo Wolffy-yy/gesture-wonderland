@@ -3,11 +3,13 @@ import * as THREE from 'three';
 export function ornaments(build) {
   const object = new THREE.Group();
   const shapes = new Map(), materials = new Map(), flames = [], updaters = [], extras = [];
-  const mesh = (key, create, x, y, z, color, intensity = .08) => {
+  const mesh = (key, create, x, y, z, color, intensity = .08, options = null) => {
     if (!shapes.has(key)) shapes.set(key, create());
-    const style = color + intensity;
+    // 附加材质参数并入 key，相同外观继续合批，不同光泽不会互相覆盖。
+    const { key: styleKey, ...rest } = options || {};
+    const style = color + intensity + (styleKey || (options ? Object.keys(rest).sort().join('|') : ''));
     if (!materials.has(style)) materials.set(style, new THREE.MeshStandardMaterial({
-      color, emissive: color, emissiveIntensity: intensity, roughness: .58, metalness: .12,
+      color, emissive: color, emissiveIntensity: intensity, roughness: .58, metalness: .12, ...rest,
     }));
     const child = new THREE.Mesh(shapes.get(key), materials.get(style));
     child.position.set(x,y,z);
@@ -18,13 +20,13 @@ export function ornaments(build) {
     mesh, flames,
     onTick:fn=>updaters.push(fn),
     extra:child=>{extras.push(child);object.add(child);},
-    orb(x,y,z,r,color,glow) {
-      const child = mesh('orb',()=>new THREE.SphereGeometry(1,16,12),x,y,z,color,glow);
+    orb(x,y,z,r,color,glow,options) {
+      const child = mesh('orb',()=>new THREE.SphereGeometry(1,16,12),x,y,z,color,glow,options);
       child.scale.setScalar(r);
       return child;
     },
-    box(x,y,z,w,h,d,color,glow) {
-      const child = mesh('box',()=>new THREE.BoxGeometry(1,1,1),x,y,z,color,glow);
+    box(x,y,z,w,h,d,color,glow,options) {
+      const child = mesh('box',()=>new THREE.BoxGeometry(1,1,1),x,y,z,color,glow,options);
       child.scale.set(w,h,d);
       return child;
     },
