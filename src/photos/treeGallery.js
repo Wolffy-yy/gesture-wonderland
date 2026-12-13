@@ -1,20 +1,36 @@
 import * as THREE from 'three';
+import { seeded } from '../engine/random.js';
 
 // 拍立得卡片比例（画布），与照片 542×760 基本一致。
 const CARD_W = 512;
 const CARD_H = 716;
 const BORDER = 30;
 const CAPTION = 84;
+const TAU = Math.PI * 2;
 
-// 六张照片挂在树冠正面，角度围绕镜头方向铺开，高度错落。
-const LAYOUT = [
-  { angle: .42, top: 1.52, scale: .80 },
-  { angle: 2.72, top: 1.38, scale: .76 },
-  { angle: .60, top: .92, scale: .82 },
-  { angle: 2.52, top: .80, scale: .80 },
-  { angle: .78, top: .38, scale: .78 },
-  { angle: 2.34, top: .30, scale: .80 },
-];
+// 绕树一周的螺旋挂法：角度按 60° 错开、高度从树冠到树腰逐渐下降，
+// 半径和倾角加入随机量，让照片有里有外，不再排成两列。
+function buildLayout(count) {
+  const rng = seeded(2608);
+  // 高度不按排，故意高低交错：正面四张分布在上、中、下，背面两张藏在高处与侧后。
+  const tops = [1.55, 1.05, 1.35, .55, .75, .35].map(value => value + (rng() - .5) * .06);
+  return Array.from({ length: count }, (_, i) => {
+    const rel = (i - (count - 1) / 2) * (TAU / count) + (rng() - .5) * .34;
+    const angle = Math.PI / 2 + rel;
+    const top = tops[i];
+    const surface = (2.24 - top) * .46;
+    // 落在枝尖稍外侧，背面几张也能从树缘露出来，转一圈都有照片。
+    const radius = surface * 1.12 + .12 + rng() * .08;
+    return {
+      angle, top, radius,
+      scale: .66 + rng() * .18,
+      tiltX: (rng() - .5) * .16,
+      roll: (rng() - .5) * .15,
+      hang: .14 + rng() * .12,
+      yawJitter: (rng() - .5) * .18,
+    };
+  });
+}
 
 function paintCard(ctx) {
   ctx.fillStyle = '#f7f2e7';
@@ -52,21 +68,26 @@ function paintPhoto(ctx, img) {
 
 export function createTreePhotos(urls, { scale = 1 } = {}) {
   const group = new THREE.Group();
+  group.name = 'treePhotos';
   group.userData.noBatch = true;
   const items = [];
   const clipGeometry = new THREE.BoxGeometry(.05, .015, .012);
   const clipMaterial = new THREE.MeshBasicMaterial({ color: '#d8b273' });
   const lineMaterial = new THREE.LineBasicMaterial({ color: '#cdbb9a', transparent: true, opacity: .55 });
 
-  urls.slice(0, LAYOUT.length).forEach((url, index) => {
-    const layout = LAYOUT[index];
-    const radius = Math.max(.10, (2.24 - layout.top) * .46) + .10;
-    const width = .43 * layout.scale * scale;
+  const shownUrls = urls.slice(0, 6);
+  const layout = buildLayout(shownUrls.length);
+  shownUrls.forEach((url, index) => {
+    const spot = layout[index];
+    const radius = spot.radius;
+    const width = .47 * spot.scale * scale;
     const height = width * (CARD_H / CARD_W);
     const pivot = new THREE.Group();
-    pivot.position.set(Math.cos(layout.angle) * radius, layout.top, Math.sin(layout.angle) * radius);
-    // 让卡面朝向树外，略微偏向镜头，挂上去更自然。
-    pivot.rotation.y = (Math.PI / 2 - layout.angle) * .76;
+    pivot.position.set(Math.cos(spot.angle) * radius, spot.top, Math.sin(spot.angle) * radius);
+    // 卡面朝树外，再轻微偏向镜头并加入随机偏转，挂上去更像随手挂的。
+    pivot.rotation.y = (Math.PI / 2 - spot.angle) * .18 + spot.yawJitter;
+    pivot.rotation.x = spot.tiltX;
+    pivot.rotation.z = spot.roll;
 
     const canvas = document.createElement('canvas');
     canvas.width = CARD_W;
@@ -90,7 +111,7 @@ export function createTreePhotos(urls, { scale = 1 } = {}) {
     pivot.add(clip);
 
     const anchor = new THREE.Vector3(
-      Math.cos(layout.angle) * (radius - .05), layout.top + .17, Math.sin(layout.angle) * (radius - .05),
+      Math.cos(spot.angle) * (radius - .04), spot.top + spot.hang, Math.sin(spot.angle) * (radius - .04),
     );
     const lineGeometry = new THREE.BufferGeometry().setFromPoints([
       anchor, new THREE.Vector3(pivot.position.x, pivot.position.y, pivot.position.z),
@@ -107,7 +128,8 @@ export function createTreePhotos(urls, { scale = 1 } = {}) {
 
     items.push({
       pivot, material, texture, geometry, lineGeometry,
-      baseYaw: pivot.rotation.y, phase: index * 1.37, opacity: 0,
+      baseYaw: pivot.rotation.y, basePitch: spot.tiltX, baseRoll: spot.roll,
+      phase: index * 1.37, opacity: 0,
     });
   });
 
@@ -126,8 +148,9 @@ export function createTreePhotos(urls, { scale = 1 } = {}) {
         item.opacity = target;
         item.material.opacity = target;
         item.pivot.visible = target > .012;
-        item.pivot.rotation.z = Math.sin(time * .62 + item.phase) * .045;
-        item.pivot.rotation.y = item.baseYaw + Math.sin(time * .41 + item.phase * 1.7) * .035;
+        item.pivot.rotation.z = item.baseRoll + Math.sin(time * .62 + item.phase) * .04;
+        item.pivot.rotation.x = item.basePitch + Math.sin(time * .35 + item.phase * 1.4) * .022;
+        item.pivot.rotation.y = item.baseYaw + Math.sin(time * .41 + item.phase * 1.7) * .03;
         if (item.pivot.visible) visible = true;
       }
       group.visible = visible;

@@ -1,7 +1,6 @@
 // 主题背景音乐：站内轻量文件，首次交互后才加载，支持上传本地音乐。
 const TRACKS = {
   christmas: { url: 'audio/christmas-night.mp3', title: 'Silent Night · 音乐盒' },
-  birthday: { url: 'audio/birthday-wish.mp3', title: '生日快乐 · 温馨八音盒' },
 };
 const MAX_MUSIC = 5 * 1024 * 1024;
 

@@ -13,7 +13,6 @@ button:focus-visible{outline:2px solid #f4d09a;outline-offset:4px}
 .grain{z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 50% 43%,transparent 40%,#06081090 100%)}
 .world:not([data-view="home"]) #world-canvas{z-index:-1}
 .world[data-view="christmas"] .backdrop{background:radial-gradient(ellipse at 50% 48%,#112626 0%,#0a1720 42%,#070a14 80%)}
-.world[data-view="birthday"] .backdrop{background:radial-gradient(ellipse at 50% 47%,#291824 0%,#171323 43%,#080b16 80%)}
 .masthead{position:relative;display:flex;justify-content:space-between;align-items:center;margin:auto;padding:24px clamp(22px,4.4vw,76px);max-width:1840px;z-index:3;pointer-events:none}
 .masthead button{pointer-events:auto}
 .brand,.text-button{border:0;background:none;display:inline-flex;gap:11px;align-items:center}
@@ -30,11 +29,10 @@ button:focus-visible{outline:2px solid #f4d09a;outline-offset:4px}
 .intro h1{font:400 clamp(76px,9.2vw,148px)/.87 var(--serif);color:#f7ecdb;letter-spacing:-.026em;margin:17px 0 24px;text-shadow:0 0 40px #d7a16b26}
 .intro h1 em{font-weight:400;color:#efc385}
 .intro p{margin:0;color:#cbc3cd;letter-spacing:.27em;font-size:clamp(13px,1.15vw,17px)}
-.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:clamp(26px,5vh,50px);perspective:1400px}
+.theme-grid{display:grid;grid-template-columns:minmax(0,720px);justify-content:center;gap:22px;margin-top:clamp(26px,5vh,50px);perspective:1400px}
 .theme-card{min-width:0;text-align:left;border:1px solid color-mix(in srgb,var(--accent) 26%,#121725);border-radius:18px;padding:0;position:relative;background:#100f1b;overflow:hidden;transform:rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .24s ease,border-color .24s,box-shadow .24s;box-shadow:0 16px 42px #0006}
 .theme-card:hover,.theme-card:focus-visible{border-color:color-mix(in srgb,var(--accent) 75%,transparent);box-shadow:0 15px 62px color-mix(in srgb,var(--accent) 16%,#0009)}
 .art-panel{position:relative;height:clamp(208px,34vh,349px);background:radial-gradient(ellipse at 50% 56%,#173b39 0%,#10242b 46%,#0c1726 78%);overflow:hidden}
-.birthday .art-panel{background:radial-gradient(ellipse at 50% 55%,#492b3c 0%,#2a1d2d 44%,#181524 78%)}
 .art-panel:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#08091473,transparent 31%);border-bottom:1px solid color-mix(in srgb,var(--accent) 17%,transparent)}
 .preview{position:absolute;inset:0;width:100%;height:100%;display:block}
 .card-copy{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 23px 20px;background:linear-gradient(118deg,color-mix(in srgb,var(--accent) 9%,#101421),#0e111b 86%)}
@@ -185,11 +183,6 @@ button:focus-visible{outline:2px solid #f4d09a;outline-offset:4px}
   filter:drop-shadow(0 2px 12px #f0ae6355) drop-shadow(0 0 26px #ffd08a2e);animation:wish-glow 12s ease-in-out infinite alternate}
 .scene-wish::before{content:"✦";display:block;margin:0 0 7px;font-family:var(--serif);font-style:normal;font-size:.5em;letter-spacing:.4em;color:#f2c894;-webkit-text-fill-color:#f2c894;opacity:.9}
 @keyframes wish-glow{from{background-position:0% 50%}to{background-position:100% 50%}}
-.palette-dock{display:flex;align-items:center;gap:5px;margin:13px 0 0;padding:5px 7px;border-radius:12px;background:#111623a8;border:1px solid #e8dcd722;width:max-content}
-.palette-label{font-size:10px;letter-spacing:.16em;color:#bdb3bd;margin:0 3px}
-.palette-dock button{display:flex;align-items:center;gap:5px;padding:4px 9px 4px 5px;border-radius:100px;border:1px solid transparent;background:none;color:#cfc6d2;font-size:10px}
-.palette-dock button i{width:15px;height:15px;border-radius:50%;background:linear-gradient(150deg,var(--swatch-a),var(--swatch-b));box-shadow:inset 0 0 0 1px #ffffff33}
-.palette-dock button[aria-pressed=true]{border-color:#f0d0a6aa;background:#ffe0b71a;color:#f6e4cf}
 .world[data-ui="hidden"] .masthead,
 .world[data-ui="hidden"] .scene-return,
 .world[data-ui="hidden"] .photo-tools,
@@ -226,8 +219,5 @@ textarea.field{resize:vertical;min-height:62px;line-height:1.5}
   .wish-button,.help-button{padding:8px}
   .gift-badge{font-size:11px}
   .scene-wish{margin-top:12px;max-width:none;font-size:clamp(18px,5.2vw,24px)}
-  .palette-dock{margin-top:9px;gap:3px}
-  .palette-dock button{padding:3px 7px 3px 4px}
-  .palette-dock button span{display:none}
 }
 

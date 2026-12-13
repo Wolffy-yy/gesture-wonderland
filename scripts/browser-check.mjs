@@ -23,7 +23,7 @@ try {
   await page.locator('.help-button').click();
   await page.getByText('原创作者：大卫·戴 dy：wdwdwd502',{exact:true}).waitFor();
   await page.locator('#guide [data-close]').click();
-  for(const id of ['christmas','birthday']){
+  for(const id of ['christmas']){
     await page.locator('[data-theme='+id+']').click();
     const scene=page.locator('#experience');
     assert.equal(await scene.getAttribute('data-state'),'IDLE');
@@ -87,12 +87,12 @@ try {
   await page.locator('#next-photo').click();
   await page.waitForFunction(()=>/^.{30,}$/.test(document.querySelector('#experience').dataset.photo));
   await page.reload();
-  await page.locator('[data-theme=birthday]').click();
+  await page.locator('[data-theme=christmas]').click();
   await page.locator('#open-album').click();
   await page.getByRole('button',{name:'删除 upload-jpg.jpg',exact:true}).click();
   await page.getByRole('button',{name:'删除 upload-png.png',exact:true}).click();
   await page.getByRole('button',{name:'删除 upload-webp.webp',exact:true}).click();
   await page.getByRole('button',{name:'upload-png.png',exact:true}).waitFor({state:'detached'});
   assert.deepEqual(errors,[]);
-  console.log('Both themes, heart and restoration, controls, photo switching, upload, persistence and deletion passed.',{mobile});
+  console.log('Christmas theme, heart and restoration, controls, photo switching, upload, persistence and deletion passed.',{mobile});
 } finally { await browser.close(); }

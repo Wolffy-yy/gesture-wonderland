@@ -1,7 +1,7 @@
 // 主题自带照片库：圣诞树上的六张挂饰照片与相册共用同一份清单，
 // 换照片时只需替换 public/photos 下的 1.jpg ~ 6.jpg。
 const base = import.meta.env.BASE_URL + 'photos/';
-const themes = ['christmas', 'birthday'];
+const themes = ['christmas'];
 
 export const PHOTO_LIBRARY = [
   { id: 'memory-1', name: '照片 1', themes, url: base + '1.jpg' },

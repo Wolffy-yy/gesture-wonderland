@@ -2,7 +2,6 @@ import './ui/style.css';
 import { SceneManager } from './engine/SceneManager.js';
 import { STATES } from './engine/ParticleEngine.js';
 import { ChristmasScene } from './themes/ChristmasScene.js';
-import { BirthdayScene } from './themes/BirthdayScene.js';
 import { UIManager } from './ui/UIManager.js';
 import { GestureManager } from './gestures/GestureManager.js';
 import { GestureStateManager } from './gestures/GestureStateManager.js';
@@ -12,10 +11,9 @@ import { HeartEffect } from './engine/HeartEffect.js';
 import { MusicManager } from './audio/MusicManager.js';
 import { createShareLink, loadGift, loadGiftAudio } from './share.js';
 
-const themes=[ChristmasScene,BirthdayScene];
+const themes=[ChristmasScene];
 const previews=new Map();
 const wishKey='gesture-wonderland:wish';
-const paletteKey='gesture-wonderland:palette';
 let ui, manager, photoOrbit, heart, music;
 let baseState='IDLE';
 let queuedPhoto=null;
@@ -32,21 +30,13 @@ function readWish(){
   }catch{}
   return {name:'',message:''};
 }
-function readPalette(){
-  try{
-    const raw=JSON.parse(localStorage.getItem(paletteKey));
-    if(raw&&typeof raw==='object'&&raw.birthday) return raw;
-  }catch{}
-  return {birthday:'pink'};
-}
 let wish=readWish();
-const paletteChoice=readPalette();
 
 music=new MusicManager(state=>ui?.setMusic?.(state));
 
 ui=new UIManager(document.querySelector('#app'),themes,{
   enter,home,state:controlState,camera:toggleCamera,nextPhoto,album,selectPhoto,removePhoto,upload,
-  heart:showHeart,palette:selectPalette,musicToggle,musicUpload,musicDefault,saveWish,share,nativeShare,
+  heart:showHeart,musicToggle,musicUpload,musicDefault,saveWish,share,nativeShare,
 });
 ui.setWish(wish.name,wish.message);
 ui.setMusic(music.state());
@@ -94,11 +84,6 @@ function enter(id) {
   for(const preview of previews.values()) preview.running=false;
   ui.show(theme);
   manager.setTheme(theme);
-  if(theme.id==='birthday'){
-    const key=paletteChoice.birthday||'pink';
-    manager.setPalette(key);
-    ui.setPalette(key);
-  }
   music.setTheme(theme.id);
   music.play();
   ui.setShareState({});
@@ -223,14 +208,6 @@ function setState(state,resume=false) {
   ui.setPhotoAvailable(canTriggerPhoto());
 }
 
-function selectPalette(key){
-  if(!manager?.theme || manager.theme.id!=='birthday') return;
-  paletteChoice.birthday=key;
-  try{localStorage.setItem(paletteKey,JSON.stringify(paletteChoice));}catch{}
-  manager.setPalette(key);
-  ui.setPalette(key);
-}
-
 function musicToggle(){ music.toggle(); }
 
 function musicUpload(file){
@@ -261,7 +238,7 @@ async function share(){
   ui.setShareState({busy:true,progress:'正在准备…'});
   try{
     const result=await createShareLink({
-      theme:manager.theme.id,palette:manager.theme.id==='birthday'?paletteChoice.birthday:'pink',
+      theme:manager.theme.id,
       name:wish.name,message:wish.message,photos:uploaded,
       audioFile:music.file,
       onProgress:(index,total)=>ui.setShareState({busy:true,progress:`正在压缩照片 ${index}/${total}`}),
@@ -308,7 +285,6 @@ async function loadSharedGift(){
     }
     // 即使是空分享也要进入“好友分享”模式，不能露出收件人本机的自带照片。
     photos.setRemote(Array.isArray(gift.photos)?gift.photos:[],gift.theme);
-    if(gift.palette) paletteChoice.birthday=gift.palette;
     if(themes.some(item=>item.id===gift.theme)) enter(gift.theme);
     // 好友打开时直接聚合出主题，不用再手动点一次。
     if(themes.some(item=>item.id===gift.theme)) controlState('ASSEMBLE');

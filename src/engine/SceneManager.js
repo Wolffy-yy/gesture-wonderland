@@ -95,25 +95,24 @@ export class SceneManager {
     this.subject.rotation.set(0, 0, 0);
     this.subject.scale.setScalar(1);
     if (!theme) return;
-    const warm = theme.id === 'birthday';
-    this.lights.fill.intensity = warm ? .62 : .55;
-    this.lights.key.intensity = warm ? 1.46 : 2.05;
-    this.lights.rim.intensity = warm ? .83 : 1.6;
-    this.lights.under.intensity = warm ? 0 : .32;
-    // 圣诞：抬高泛光阈值，只让灯泡、树顶星和金属高光溢出，树体不再糊成一层雾。
-    this.bloom.threshold = warm ? .98 : 1.0;
-    this.bloom.strength = warm ? .34 : (preview ? .38 : .42);
-    this.bloom.radius = warm ? .28 : .45;
-    this.scene.environmentIntensity = warm ? .42 : .48;
-    this.grade.uniforms.uVignette.value = warm ? 0 : .24;
-    this.grade.uniforms.uGrain.value = warm ? 0 : .013;
-    this.grade.uniforms.uContrast.value = warm ? 1 : 1.035;
-    this.grade.uniforms.uSaturation.value = warm ? 1 : 1.08;
-    this.grade.uniforms.uSplit.value = warm ? 0 : .5;
+    this.lights.fill.intensity = .55;
+    this.lights.key.intensity = 2.05;
+    this.lights.rim.intensity = 1.6;
+    this.lights.under.intensity = .32;
+    // 抬高泛光阈值，只让灯泡、树顶星和金属高光溢出，树体不再糊成一层雾。
+    this.bloom.threshold = 1.0;
+    this.bloom.strength = preview ? .38 : .42;
+    this.bloom.radius = .45;
+    this.scene.environmentIntensity = .48;
+    this.grade.uniforms.uVignette.value = .24;
+    this.grade.uniforms.uGrain.value = .013;
+    this.grade.uniforms.uContrast.value = 1.035;
+    this.grade.uniforms.uSaturation.value = 1.08;
+    this.grade.uniforms.uSplit.value = .5;
     const count = preview ? 6400 : (innerWidth < 700 ? 13500 : 24000);
-    this.engine = new ParticleEngine(theme.sample, count, preview ? STATES.ASSEMBLE : STATES.IDLE, warm);
-    // 圣诞场景的爱心叠了更强的星光，整体略微压暗；生日蛋糕保持原亮度。
-    if (!warm) this.engine.setHeartGain(.70);
+    this.engine = new ParticleEngine(theme.sample, count, preview ? STATES.ASSEMBLE : STATES.IDLE, false);
+    // 爱心叠了更强的星光，整体略微压暗。
+    this.engine.setHeartGain(.70);
     this.subject.add(this.engine.object);
     this.decor = theme.decorate?.();
     if (this.decor) this.subject.add(this.decor.object);

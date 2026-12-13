@@ -1,11 +1,5 @@
 import { icon } from './icons.js';
 
-const palettes = {
-  pink: { label: '粉色', swatch: ['#ffb3a7', '#e0566e'] },
-  blue: { label: '蓝色', swatch: ['#a9d8ff', '#3f74c9'] },
-  purple: { label: '紫色', swatch: ['#d9b8ff', '#7a4bc4'] },
-};
-
 export class UIManager {
   constructor(root, themes, actions) {
     this.root=root;
@@ -27,7 +21,7 @@ export class UIManager {
         <div class="intro">
           <div class="wish-mark"><span></span>${icon('star',23)}<span></span></div>
           <h1 id="landing-title">Make a <em>Wish.</em></h1>
-          <p>用双手开启你的节日惊喜</p>
+          <p>用双手开启你的圣诞惊喜</p>
           <p class="gift-badge" hidden></p>
         </div>
         <div class="theme-grid">
@@ -40,16 +34,12 @@ export class UIManager {
             </div>
           </button>`).join('')}
         </div>
-        <div class="landing-foot"><span></span>选择一个奇境<span></span></div>
+        <div class="landing-foot"><span></span>进入圣诞奇境<span></span></div>
       </main>
       <main id="experience" hidden aria-labelledby="scene-title">
         <button class="scene-return text-button" id="back-home" type="button">${icon('back',17)} 返回首页</button>
         <div class="scene-copy">
           <p class="scene-name"></p><h1 id="scene-title"></h1><span class="scene-caption"></span>
-          <div class="palette-dock" aria-label="蛋糕主体颜色" hidden>
-            <span class="palette-label">主体</span>
-            ${Object.entries(palettes).map(([key,item])=>`<button type="button" data-palette="${key}" aria-pressed="false" title="${item.label}主体" style="--swatch-a:${item.swatch[0]};--swatch-b:${item.swatch[1]}"><i></i><span>${item.label}</span></button>`).join('')}
-          </div>
           <p class="scene-wish" hidden></p>
         </div>
         <aside class="photo-tools" aria-label="照片">
@@ -175,9 +165,6 @@ export class UIManager {
     }
     root.querySelectorAll('[data-state]').forEach(button=>button.onclick=()=>actions.state(button.dataset.state));
 
-    // 主题配色
-    root.querySelectorAll('[data-palette]').forEach(button=>button.onclick=()=>actions.palette(button.dataset.palette));
-
     // 音乐
     this.musicButton=root.querySelector('.music-button');
     this.musicButton.onclick=()=>actions.musicToggle();
@@ -218,7 +205,6 @@ export class UIManager {
     this.landing.hidden=Boolean(theme);
     this.experience.hidden=!theme;
     this.world.dataset.view=theme?.id ?? 'home';
-    this.world.querySelector('.palette-dock').hidden=theme?.id!=='birthday';
     if(theme){
       this.experience.dataset.photo='';
       this.experience.dataset.settled='IDLE';
@@ -326,10 +312,6 @@ export class UIManager {
     const text=[this.wish.name,this.wish.message].filter(Boolean).join('，');
     node.textContent=text;
     node.hidden=!text;
-  }
-
-  setPalette(active) {
-    this.root.querySelectorAll('[data-palette]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.palette===active)));
   }
 
   setGiftBadge(text) {

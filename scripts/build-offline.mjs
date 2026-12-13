@@ -58,7 +58,6 @@ css = css
 
 const audio = {
   'audio/christmas-night.mp3': await b64('public/audio/christmas-night.mp3'),
-  'audio/birthday-wish.mp3': await b64('public/audio/birthday-wish.mp3'),
 };
 for (const [name, data] of Object.entries(audio)) {
   const pattern = new RegExp(`(['"\`])(?:\\./)?${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\1`, 'g');

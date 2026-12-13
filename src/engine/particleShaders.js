@@ -53,7 +53,7 @@ void main() {
   vec3 rose=mix(vec3(.45,.009,.083),vec3(1.,.27,.48),heartFacing);
   rose=mix(rose,vec3(1.38,.63,.31),stream*.79+large*.28);
   vec3 flare=mix(vec3(.26,.62,1.15),vec3(1.37,.54,.25),uWarm);
-  // 生日主题爆散时保留蛋糕主体色，不再被暖色覆盖成粉色。
+  // 爆散时保留主体色，不再被暖色覆盖成粉色。
   vec3 ember=mix(aTint,flare, uWeights.z*(.30 + large*.31)*(1.-uWarm*.88));
   ember*=1.+uWeights.z*.32;
   vTint=mix(ember,rose,uWeights.w);
