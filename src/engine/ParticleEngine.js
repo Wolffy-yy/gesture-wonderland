@@ -23,6 +23,18 @@ export class ParticleEngine {
     for (const [name, data] of Object.entries(attrs)) {
       geo.setAttribute(name, new THREE.BufferAttribute(data, name === 'aSeed' ? 4 : 3));
     }
+    // 构建顺序：树顶为 0、底部为 1，用于出场时从上到下依次成形。
+    const targets = attrs.aTarget;
+    let minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < count; i++) {
+      const y = targets[i * 3 + 1];
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    const buildRank = new Float32Array(count);
+    const span = Math.max(1e-4, maxY - minY);
+    for (let i = 0; i < count; i++) buildRank[i] = (maxY - targets[i * 3 + 1]) / span;
+    geo.setAttribute('aBuild', new THREE.BufferAttribute(buildRank, 1));
     this.count = count;
     this.geometry = geo;
     this.state = initial;
@@ -31,7 +43,7 @@ export class ParticleEngine {
     this.uniforms = {
       uWeights: { value: this.weights }, uTime: { value: 0 }, uSize: { value: 8 },
       uKick: { value: -8 }, uTrail: { value: 0 }, uPhoto: this.photo, uHeartYaw: { value: 0 },
-      uWarm: { value: Number(warm) }, uHeartGain: { value: 1 },
+      uWarm: { value: Number(warm) }, uHeartGain: { value: 1 }, uBuild: { value: 0 },
     };
     const options = {
       uniforms: this.uniforms, vertexShader: vertex, fragmentShader: fragment,
@@ -70,6 +82,7 @@ export class ParticleEngine {
   }
 
   set(state, resume = false) {
+    if (this.buildTween || this.uniforms.uBuild.value > 0) this.cancelBuild();
     if (state === STATES.PHOTO) {
       gsap.fromTo(this.photo, { value: .7 }, { value: 0, duration: 1.8, ease: 'power2.out', overwrite: true });
       return;
@@ -88,6 +101,40 @@ export class ParticleEngine {
     });
   }
 
+  // 出场：保持星尘状态，按 aBuild（树顶为 0、树底为 1）从上到下把粒子送到目标位置。
+  // uBuild 到 1 后无缝切回 ASSEMBLE，位置完全一致，不会闪跳。
+  buildIn(duration = 3.3) {
+    this.cancelBuild();
+    gsap.killTweensOf(this.weights);
+    this.weights.set(1, 0, 0, 0);
+    this.state = STATES.IDLE;
+    this.uniforms.uBuild.value = 0;
+    return new Promise(resolve => {
+      this.buildResolve = resolve;
+      this.buildTween = gsap.to(this.uniforms.uBuild, {
+        value: 1, duration, ease: 'power1.inOut',
+        onComplete: () => {
+          this.buildTween = null;
+          this.buildResolve = null;
+          this.uniforms.uBuild.value = 0;
+          this.weights.set(0, 1, 0, 0);
+          this.state = STATES.ASSEMBLE;
+          this.onSettled?.(STATES.ASSEMBLE);
+          resolve(true);
+        },
+      });
+    });
+  }
+
+  cancelBuild() {
+    this.buildTween?.kill();
+    this.buildTween = null;
+    if (this.uniforms) this.uniforms.uBuild.value = 0;
+    const resolve = this.buildResolve;
+    this.buildResolve = null;
+    resolve?.(false);
+  }
+
   tick(time, pointSize, subjectYaw) {
     this.uniforms.uTime.value = time;
     this.uniforms.uSize.value = pointSize;
@@ -98,6 +145,7 @@ export class ParticleEngine {
   }
 
   dispose() {
+    this.cancelBuild();
     gsap.killTweensOf(this.weights);
     gsap.killTweensOf(this.photo);
     this.geometry.dispose();

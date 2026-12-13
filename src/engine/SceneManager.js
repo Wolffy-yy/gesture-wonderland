@@ -7,6 +7,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ParticleEngine, STATES } from './ParticleEngine.js';
 import { StarField } from './StarField.js';
+import { EntranceComet } from './EntranceComet.js';
 import { GradeShader } from './GradeShader.js';
 import { clamp } from './random.js';
 
@@ -165,7 +166,30 @@ export class SceneManager {
     this.warmupHandle = undefined;
   }
 
+  // 出场：先让一小簇粒子划弧，再从上到下构建圣诞树。返回是否走完。
+  playEntrance(onBuild) {
+    if (!this.engine || this.theme?.id !== 'christmas') return Promise.resolve(false);
+    const engine = this.engine;
+    engine.object.visible = false;
+    this.comet ??= new EntranceComet();
+    if (!this.comet.object.parent) this.scene.add(this.comet.object);
+    return this.comet.play(2.4).then(started => {
+      const same = this.engine === engine;
+      if (same) engine.object.visible = true;
+      if (!started || !same) return false;
+      // 玩家在弧线阶段已经手动操作，就让位给正常的状态切换。
+      if (engine.state !== STATES.IDLE || engine.weights.y > .02 || engine.weights.z > .02) {
+        this.comet.stop();
+        return false;
+      }
+      this.comet.fadeOut(.75);
+      onBuild?.();
+      return engine.buildIn(3.3);
+    });
+  }
+
   clearTheme() {
+    this.comet?.stop();
     this.engine?.dispose();
     this.decor?.dispose();
     if (this.environment) {
@@ -221,6 +245,8 @@ export class SceneManager {
       this.decor?.tick(this.time, this.engine.weights.y);
       this.environment?.tick(this.time, this.camera, this.renderer.getPixelRatio(), this.engine?.weights.y ?? 1);
     }
+    if (this.comet?.active && this.engine && this.engine.state !== STATES.IDLE) this.comet.stop();
+    this.comet?.update(this.time);
     this.onFrame?.(this.time, delta);
     if (this.engine) this.composer.render(delta);
     else this.renderer.render(this.scene, this.camera);
@@ -232,6 +258,7 @@ export class SceneManager {
     this.renderer.setAnimationLoop(null);
     this.resizeObserver.disconnect();
     this.clearTheme();
+    this.comet?.dispose();
     this.stars.dispose();
     this.environmentMap?.dispose();
     this.warmTarget?.dispose();

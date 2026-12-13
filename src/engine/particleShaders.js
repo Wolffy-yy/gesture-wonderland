@@ -4,8 +4,9 @@ attribute vec3 aBurst;
 attribute vec3 aHeart;
 attribute vec3 aTint;
 attribute vec4 aSeed;
+attribute float aBuild;
 uniform vec4 uWeights;
-uniform float uTime, uSize, uKick, uTrail, uPhoto, uHeartYaw, uWarm, uHeartGain;
+uniform float uTime, uSize, uKick, uTrail, uPhoto, uHeartYaw, uWarm, uHeartGain, uBuild;
 varying vec3 vTint;
 varying vec4 vSpark;
 mat2 turn(float a){float c=cos(a),s=sin(a); return mat2(c,-s,s,c);}
@@ -32,13 +33,21 @@ void main() {
   vec3 center=dust*uWeights.x+form*uWeights.y+burst*uWeights.z+heart*uWeights.w;
   center.xz=turn(transit*(.45+.37*aSeed.x))*center.xz;
   center+=flow*transit*.28;
+  // 出场构建：树顶先成形，随后逐段向下推进到树底。
+  // 未构建的粒子压暗缩小，避免和已经成形的树混在一起看不出顺序。
+  float buildMask=1.;
+  if(uBuild>.0001){
+    float built=smoothstep(aBuild*.80,aBuild*.80+.20,uBuild);
+    center=mix(dust,form,built);
+    buildMask=mix(.22,1.,built);
+  }
   vec4 eye=modelViewMatrix*vec4(center,1.);
   gl_Position=projectionMatrix*eye;
   float depth=1./max(2.8,-eye.z);
   float fog=1.-smoothstep(6.,22.,-eye.z);
   float coming=(1.-smoothstep(4.,8.5,-eye.z))*(.66+.34*large);
   float size=(1.08+pow(aSeed.z,2.15)*3.2+large*7.8+glitter*.92);
-  gl_PointSize=clamp(uSize*size*depth*(1.+coming*.4)*mix(1.,.7,uTrail*.5),.8,20.);
+  gl_PointSize=clamp(uSize*size*depth*(1.+coming*.4)*mix(1.,.7,uTrail*.5)*mix(.55,1.,buildMask),.8,20.);
   float stream = pow(.5+.5*sin(aHeart.y*5.5+aHeart.z*3.4+aHeart.x*3.2-t*2.95),11.);
   float heartFacing=clamp(heart.z*.58+.57,.24,1.);
   vec3 rose=mix(vec3(.45,.009,.083),vec3(1.,.27,.48),heartFacing);
@@ -55,6 +64,7 @@ void main() {
   light*=mix(1.,.45*moving/max(1.,uTrail),clamp(uTrail,0.,1.));
   light*=mix(1.,.52,uWarm*uWeights.y*(1.-large));
   light*=mix(1.,uHeartGain,uWeights.w);
+  light*=buildMask;
   vSpark=vec4(light,step(.975,aSeed.w)*(1.-clamp(uTrail,0.,1.)),coming,.3+large*.9);
 }`;
 

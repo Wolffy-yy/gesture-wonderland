@@ -71,7 +71,7 @@ try {
   }
   await page.locator('[data-theme=christmas]').click();
   await page.locator('#photo-input').setInputFiles([
-    {name:'upload-jpg.jpg',mimeType:'image/jpeg',buffer:await readFile('public/photos/gifts.jpg')},
+    {name:'upload-jpg.jpg',mimeType:'image/jpeg',buffer:await readFile('public/photos/1.jpg')},
     {name:'upload-png.png',mimeType:'image/png',buffer:await readFile('.qa/home'+suffix+'.png')},
     {name:'upload-webp.webp',mimeType:'image/webp',buffer:Buffer.from(await page.evaluate(()=>{
       const canvas=document.createElement('canvas');

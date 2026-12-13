@@ -115,6 +115,17 @@ function enter(id) {
   photos.reset();
   queuedPhoto=null;
   photoOrbit.clear();
+  // 圣诞树出场：粒子划弧后从上到下构建，构建期间就把状态标成聚合。
+  if(theme.id==='christmas' && !new URLSearchParams(location.search).get('gift')){
+    manager.playEntrance(()=>{
+      baseState='ASSEMBLE';
+      ui.setState('ASSEMBLE');
+    }).then(done=>{
+      if(!done) return;
+      baseState='ASSEMBLE';
+      ui.setState('ASSEMBLE');
+    });
+  }
 }
 
 function home() {

@@ -1,13 +1,9 @@
+import { PHOTO_LIBRARY } from './library.js';
+
 const allowed=new Set(['image/jpeg','image/png','image/webp']);
 const maxPhotos=24;
 const maxSize=25*1024*1024;
-const base=import.meta.env.BASE_URL+'photos/';
-const defaults=[
-  {id:'winter-night',theme:'christmas',name:'冬日星光',url:base+'snow.jpg'},
-  {id:'winter-gifts',theme:'christmas',name:'节日礼物',url:base+'gifts.jpg'},
-  {id:'birthday-cake',theme:'birthday',name:'生日蛋糕',url:base+'cake.jpg'},
-  {id:'birthday-table',theme:'birthday',name:'庆祝时刻',url:base+'party.jpg'},
-];
+const defaults=PHOTO_LIBRARY;
 const hiddenKey='gesture-wonderland-album-hidden';
 
 function readHidden(){
@@ -108,7 +104,7 @@ export class PhotoManager {
   list(theme){
     if(this.giftTheme&&this.giftTheme===theme) return [...this.remote];
     return [
-      ...defaults.filter(photo=>photo.theme===theme&&!this.hidden.has(photo.id)),
+      ...defaults.filter(photo=>photo.themes.includes(theme)&&!this.hidden.has(photo.id)),
       ...this.uploads,
       ...this.remote,
     ];

@@ -70,10 +70,12 @@ const baseMatch = js.match(/([A-Za-z_$][\w$]*)=["']\.?\/?photos\//);
 if (baseMatch) {
   const variable = baseMatch[1];
   const photos = {
-    'snow.jpg': await b64('public/photos/snow.jpg'),
-    'gifts.jpg': await b64('public/photos/gifts.jpg'),
-    'cake.jpg': await b64('public/photos/cake.jpg'),
-    'party.jpg': await b64('public/photos/party.jpg'),
+    '1.jpg': await b64('public/photos/1.jpg'),
+    '2.jpg': await b64('public/photos/2.jpg'),
+    '3.jpg': await b64('public/photos/3.jpg'),
+    '4.jpg': await b64('public/photos/4.jpg'),
+    '5.jpg': await b64('public/photos/5.jpg'),
+    '6.jpg': await b64('public/photos/6.jpg'),
   };
   for (const [file, data] of Object.entries(photos)) {
     js = js.replaceAll(`${variable}+"${file}"`, JSON.stringify(`data:image/jpeg;base64,${data}`));

@@ -3,6 +3,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { TAU, seeded, sphere } from '../engine/random.js';
 import { ornaments, makeLathe } from './ornaments.js';
 import { skyEffects } from './SkyEffects.js';
+import { createTreePhotos } from '../photos/treeGallery.js';
+import { PHOTO_LIBRARY } from '../photos/library.js';
 
 // 针叶按离树心的远近分四层：内部压暗、外层提亮、偶尔混入冷青高光，
 // 让整棵树呈现“内暗外亮”的体积感，而不是一个均匀发光的锥体。
@@ -327,7 +329,8 @@ function ribbonLoop() {
 }
 
 function decorate() {
-  return ornaments(({mesh,orb,box,extra,onTick})=>{
+  const gallery = createTreePhotos(PHOTO_LIBRARY.map(photo => photo.url));
+  const decor = ornaments(({mesh,orb,box,extra,onTick})=>{
     const star=particleStar();
     star.object.position.set(0,2.32,0);
     star.object.userData.noBatch=true;
@@ -419,6 +422,18 @@ function decorate() {
     extra(leds.object);
     onTick(time=>leds.update(time));
   });
+  decor.object.add(gallery.object);
+  return {
+    object: decor.object,
+    tick(time, weight) {
+      decor.tick(time, weight);
+      gallery.tick(time, weight);
+    },
+    dispose() {
+      gallery.dispose();
+      decor.dispose();
+    },
+  };
 }
 
 // 雪地 + 接触阴影：把树和礼物从“悬空”落到地面上，同时保留向星空淡出的边缘。
@@ -472,15 +487,20 @@ function christmasEnvironment(preview) {
   const object = new THREE.Group();
   object.add(sky.object, disc, shadow);
 
+  let smooth = 0, lastTime = 0;
   return {
     object,
     tick(time, camera, dpr, weight = 1) {
       sky.tick(time, camera, dpr);
       // 雪地只在树聚合起来时存在：爆散或星尘状态退回纯星空，不留一个空阴影。
-      const show = THREE.MathUtils.smoothstep(weight, .12, .74);
-      disc.visible = shadow.visible = show > .004;
-      discMaterial.uniforms.uOpacity.value = show;
-      shadow.material.opacity = .9 * show;
+      // 用时间平滑，避免树构建完成的瞬间雪地整块跳出来。
+      const dt = lastTime ? Math.min(.1, time - lastTime) : .016;
+      lastTime = time;
+      const target = THREE.MathUtils.smoothstep(weight, .12, .74);
+      smooth += (target - smooth) * Math.min(1, dt * 2.6);
+      disc.visible = shadow.visible = smooth > .004;
+      discMaterial.uniforms.uOpacity.value = smooth;
+      shadow.material.opacity = .9 * smooth;
     },
     dispose() {
       sky.dispose();
